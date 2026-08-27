@@ -49,6 +49,10 @@ They live in `.claude/commands/` and run with `Second Brain/` as the project.
 - **`/SBPublish`** — leave **SBAgent** ready: (re)generate the persona and place the chosen `CorpusCore-*.md` into `Test/server/corpus/` (`--render` to render fresh first). Then run `Test/start.bat`.
 - **`/SBfullWF`** — the **full pipeline in one step**: chains `/SBcompiler → /SBrender → /SBCreatePersona → /SBPublish`. Optional argument is forwarded to `/SBcompiler` (URL/path/`in`/`out`/`all`). Leaves SBAgent ready — just restart the server.
 
+**Distribution (master ↔ brains)**
+- **`/SBUpdateFromMaster`** — pull generic framework updates from the **master repo** into this brain. Checks the remote SHA (`git ls-remote`) against `.sbframework.json`; if it changed, clones to a temp dir, **previews** which generic files are new/changed, and on confirmation copies **only** the manifest files over — **never** touching your instance (`config.md`, `.env`, `L1/L2`, `persona.md`, `corpus/`, `log.md`). First run asks the master URL once and stores it. Only downloads when something actually changed.
+- **`/SBUpdateToMaster`** — *(master/dev brain only — NOT distributed)* the reverse: publish this brain's changed **generic** files (those in `framework-manifest.txt`) up to the master, with a diff + confirmation before the push. Requires write access to the repo.
+
 ---
 
 ## Files & folders
@@ -58,12 +62,15 @@ Second Brain/                     ← self-contained, portable
 ├── claude.md                     ← LAYER 3: schema (100% generic) + pointers to config/rules
 ├── config.md                     ← per-brain config VALUES (frontmatter = single source of truth)
 ├── configtemplate.md             ← generic config template → /SBInit generates config.md
+├── framework-manifest.txt        ← list of GENERIC files (what the update commands sync)
+├── .sbframework.json             ← per-brain: master repo URL + last-synced version (instance)
 ├── README.md                     ← this file — explains the framework (not needed to operate)
 ├── log.md                        ← append-only run journal (provenance)
 ├── TODO.md                       ← backlog + design decisions (done / pending)
 ├── .claude/
 │   ├── commands/                 ← the engine: SBInit, SBaddsourceout, SBlistsource, SBcompiler,
-│   │                                SBdeletesourceout, SBrender, SBCreatePersona, SBPublish
+│   │                                SBdeletesourceout, SBrender, SBCreatePersona, SBPublish, SBfullWF,
+│   │                                SBUpdateFromMaster (+ SBUpdateToMaster, master/dev brain only)
 │   └── scripts/                  ← helper scripts: sbconfig (config loader), sbhash, sbfolder,
 │                                    sbextract, sblint, sbrender, sbundo, sbmigrate_notes_v2
 ├── L1 - Sources/                 ← LAYER 1: reference notes (pointer + excerpts, NOT full copies)
@@ -83,6 +90,37 @@ Second Brain/                     ← self-contained, portable
 ```
 
 > The helper folder is **`scripts`**, not `skills`: in Claude Code `.claude/skills/` is reserved for *Skills* (auto-discovered `SKILL.md` capabilities). `sbhash.py` is a plain helper script, so it lives in `.claude/scripts/`.
+
+---
+
+## Distribution — generic framework vs per-brain instance
+
+The framework lives in a **public master repo** (`second-brain-framework`), and each brain is an **instance** that consumes it. Code flows between them with two commands; **your knowledge and secrets never travel**.
+
+**The split — what's generic vs what's yours:**
+
+| Generic (synced with the master) | Instance (never leaves the brain) |
+|---|---|
+| `claude.md` (schema), `configtemplate.md`, `personatemplate.md`, `README.md` | `config.md` (your values), `.env` (your API key) |
+| `.claude/commands/SB*` (except `/SBUpdateToMaster`), `.claude/scripts/*.py` | `L1 - Sources/*` sources, `L2 - Compiled/*` notes, `_index.md` |
+| `L1`/`L2` **templates** (`_template-*`) | `L2 - Rendered/*`, `Test/server/persona.md`, `Test/server/corpus/*` |
+| `Test/` agent **code** (`main.py`, `index.html`, `start.bat`, …) | `log.md`, `.sbframework.json` |
+
+The exact generic list is **`framework-manifest.txt`** — the update commands read it to know what to copy. Anything not in it is instance and is never touched.
+
+**Bootstrapping a NEW brain (first time) → clone the repo directly.** You can't run `/SBUpdateFromMaster` yet: the command lives *inside* the repo, so it doesn't exist until you have the repo (chicken-and-egg). That first download brings the whole skeleton **and** the commands:
+
+```
+git clone https://github.com/InternationalCIO/second-brain-framework.git "My New Brain"
+rm -rf "My New Brain/.git"          # detach: this brain won't push its data to the public repo
+```
+Then open it in Claude Code and: **`/SBInit`** (create `config.md`) · set `Test/server/.env` (your API key) · add sources · **`/SBfullWF`**.
+
+**Keeping a brain up to date → `/SBUpdateFromMaster`.** Run it whenever you want. It compares the remote SHA against `.sbframework.json`, **only pulls what changed**, previews the diff, and never touches your instance. It's *pull* — you trigger it; nothing changes behind your back. (For hands-off updates, hang it off a scheduled task.)
+
+**Publishing framework changes → `/SBUpdateToMaster` (maintainer only).** Edit the generic files in the **master/dev brain**, then this command pushes the changed manifest files up, with a diff + confirmation. It lives **only** in the master brain and is **not** in the manifest, so consumer brains can't push. To add a new generic file: create it, add its path to `framework-manifest.txt`, and `/SBUpdateToMaster` publishes both.
+
+**Access:** the master is **public** → anyone can read/clone, but only the owner (and explicit collaborators) can push. Nothing sensitive is in it: `config.md`, `.env`, knowledge, persona and corpus stay out by design.
 
 ---
 
