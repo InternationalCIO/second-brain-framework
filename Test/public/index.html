@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Asistente SB — Segundo Cerebro de Miguel Ángel Sánchez</title>
+<title>Agente SB — Segundo Cerebro de Miguel Ángel Sánchez</title>
 <style>
   :root { --bg:#ffffff; --panel:#f5f7fa; --me:#dce8ff; --bot:#f0f2f5; --tx:#1a1d23; --mut:#667085; --acc:#2563eb; --line:#e3e6ea; }
   * { box-sizing:border-box; }
   body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--tx);
          font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
-  header { padding:14px 18px; background:var(--panel); border-bottom:1px solid var(--line); flex:0 0 auto;
-           display:flex; align-items:center; gap:12px; }
+  header { padding:14px 18px; background:var(--panel); border-bottom:1px solid var(--line); flex:0 0 auto; text-align:center; }
   header b { font-size:16px; } header span { color:var(--mut); font-size:13px; }
-  header .stats { display:block; margin-top:3px; color:var(--mut); font-size:12px; }
-  header .stats code { background:#eef1f5; padding:1px 5px; border-radius:5px; }
-  #reload { flex:0 0 auto; width:34px; height:34px; border:1px solid var(--line); border-radius:8px;
-            background:#fff; color:var(--acc); font-size:18px; line-height:1; cursor:pointer; padding:0; }
+  .titleline { display:inline-flex; align-items:center; gap:8px; }
+  header .stats { display:block; margin-top:4px; color:var(--mut); font-size:12px; }
+  header .stats b { color:var(--tx); font-weight:600; }
+  header .stats .sep { margin:0 7px; color:#c3c9d2; }
+  header .stats code { background:#eef1f5; color:var(--tx); padding:1px 5px; border-radius:5px; font-size:11px; }
+  #reload { width:24px; height:24px; border:1px solid var(--line); border-radius:6px; vertical-align:middle;
+            background:#fff; color:var(--acc); font-size:15px; line-height:1; cursor:pointer; padding:0; }
   #reload:hover { background:var(--me); }
   #reload:disabled { opacity:.5; cursor:default; }
   #reload.spin { animation:spin .8s linear infinite; }
@@ -63,8 +65,8 @@
 </head>
 <body>
   <header>
+    <span id="hdr"><b>Agente SB</b></span>
     <button id="reload" title="Recargar persona y corpus (sin reiniciar el servidor)" aria-label="Recargar">⟳</button>
-    <span id="hdr"><b>Asistente SB</b></span>
   </header>
 
   <main>
@@ -175,18 +177,33 @@
   const reloadBtn = document.getElementById('reload');
   const welcomeBubble = bubble('bot', '…');
 
+  function prettyModel(id) {
+    if (!id) return '';
+    const map = {
+      'claude-opus-4-8': 'Claude Opus 4.8',
+      'claude-sonnet-4-6': 'Claude Sonnet 4.6',
+      'claude-haiku-4-5': 'Claude Haiku 4.5',
+      'claude-fable-5': 'Claude Fable 5'
+    };
+    const base = id.replace(/-\d{6,}$/, '');   // quita el sufijo de fecha si lo hay
+    return map[base] || id;
+  }
+
   function renderHeader(d) {
-    const alias = d.sb_alias || 'Asistente SB';
+    const alias = d.sb_alias || 'Agente SB';
     const name = d.sb_name || 'Second Brain';
     const s = d.stats || {};
     const bits = [];
-    if (s.sources) bits.push(s.sources + ' fuentes');
-    if (s.notes) bits.push(s.notes + ' notas');
-    if (s.tokens) bits.push('~' + s.tokens + ' tokens');
-    if (s.corpus) bits.push('<code>' + s.corpus + '</code>');
-    if (s.date) bits.push(s.date);
-    const stats = bits.length ? '<span class="stats">' + bits.join(' · ') + '</span>' : '';
-    hdr.innerHTML = '<b>' + alias + '</b> &nbsp;<span>· ' + name + '</span>' + stats;
+    if (s.sources) bits.push('L1 <b>' + s.sources + '</b> fuentes');
+    if (s.notes) bits.push('L2 compilada <b>' + s.notes + '</b> notas');
+    if (s.corpus) bits.push('L2 renderizada <code>' + s.corpus + '</code>' + (s.tokens ? ' <b>~' + s.tokens + '</b> tokens' : ''));
+    if (d.model) bits.push('modelo <b>' + prettyModel(d.model) + '</b>');
+    if (s.date) bits.push('<b>' + s.date + '</b>');
+    const sep = '<span class="sep">·</span>';
+    const stats = bits.length ? '<span class="stats">' + bits.join(sep) + '</span>' : '';
+    hdr.innerHTML = '<span class="titleline"><span id="reload-slot"></span> <b>' + alias + '</b> &nbsp;<span>· ' + name + '</span></span>' + stats;
+    const slot = document.getElementById('reload-slot');
+    if (slot) slot.appendChild(reloadBtn);   // mueve el botón (con su listener) a la IZQUIERDA del título
   }
 
   // Carga inicial del header + saludo.

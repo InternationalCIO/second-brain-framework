@@ -40,7 +40,7 @@ def _extract_welcome(persona_text: str) -> str:
                     return s.lstrip("> ").strip().strip('"').strip("“”")
                 if s:
                     break
-    return "Hola, soy el asistente de este Segundo Cerebro. ¿En qué puedo ayudarte?"
+    return "Hola, soy el agente de este Segundo Cerebro. ¿En qué puedo ayudarte?"
 
 
 def _extract_between(text: str, start: str, end: str) -> str:
@@ -103,8 +103,8 @@ def load_state() -> dict:
         "persona": persona,
         "corpus_files": corpus_files,
         "initialized": initialized,
-        "sb_name": _extract_between(persona, "«Asistente del ", "»") or "Second Brain",
-        "sb_alias": _extract_between(persona, "alias de cara al usuario: **", "**") or "Asistente SB",
+        "sb_name": _extract_between(persona, "«Agente del ", "»") or "Second Brain",
+        "sb_alias": _extract_between(persona, "alias de cara al usuario: **", "**") or "Agente SB",
         "stats": _build_stats(corpus_files) if initialized else {},
         "welcome": _extract_welcome(persona) if initialized else (
             "🟡 Este Segundo Cerebro aún no está inicializado (falta la persona y/o el Corpus Core). "

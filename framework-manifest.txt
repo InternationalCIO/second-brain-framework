@@ -1,12 +1,30 @@
-# Framework genérico del Second Brain — ficheros que /SBUpdateFromMaster sincroniza.
-# Una ruta o glob por línea (relativa a la raíz del cerebro). Las líneas con # se ignoran.
-# NO incluir aquí nada de instancia (config.md, .env, L1/L2, persona.md, corpus, log, TODO).
+# Framework genérico del Second Brain — ficheros que /SBUpdateFromMaster sincroniza
+# (baja) y que /SBUpdateToMaster publica (sube). Una ruta o glob por línea, relativa
+# a la raíz del cerebro. Las líneas con # se ignoran.
+# NO incluir aquí nada de instancia (config.md, .env, L1/L2 contenido, persona.md,
+# corpus, log.md, .sbframework.json) NI comandos solo-master (SBUpdateToMaster).
 claude.md
 configtemplate.md
 personatemplate.md
 README.md
-.claude/commands/*.md
-.claude/scripts/*.py
+.claude/commands/SBInit.md
+.claude/commands/SBaddsourceout.md
+.claude/commands/SBlistsource.md
+.claude/commands/SBcompiler.md
+.claude/commands/SBdeletesourceout.md
+.claude/commands/SBrender.md
+.claude/commands/SBCreatePersona.md
+.claude/commands/SBPublish.md
+.claude/commands/SBfullWF.md
+.claude/commands/SBUpdateFromMaster.md
+.claude/scripts/sbconfig.py
+.claude/scripts/sbextract.py
+.claude/scripts/sbfolder.py
+.claude/scripts/sbhash.py
+.claude/scripts/sblint.py
+.claude/scripts/sbmigrate_notes_v2.py
+.claude/scripts/sbrender.py
+.claude/scripts/sbundo.py
 L1 - Sources/_template-source.md
 L2 - Compiled/_template-note.md
 Test/README.md

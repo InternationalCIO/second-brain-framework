@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0server"
 
 echo ============================================
-echo   SBAgent - Asistente del Segundo Cerebro
+echo   SBAgent - Agente del Segundo Cerebro
 echo ============================================
 echo.
 
