@@ -1,0 +1,14 @@
+# Secrets — NUNCA subir la clave
+.env
+.env.local
+
+# Corpus snapshot (se genera con /SBrender y se copia aquí al desplegar)
+corpus/
+
+# Dependencias / artefactos
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/

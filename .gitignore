@@ -1,0 +1,19 @@
+# ─── Instancia (NUNCA parte del framework genérico) ───
+config.md
+.sbframework.json
+.env
+**/.env
+Test/server/persona.md
+Test/server/corpus/
+L2 - Rendered/
+log.md
+TODO.md
+.obsidian/
+__pycache__/
+*.pyc
+
+# Conocimiento de instancia: solo se versionan las plantillas
+L1 - Sources/*
+!L1 - Sources/_template-source.md
+L2 - Compiled/*
+!L2 - Compiled/_template-note.md

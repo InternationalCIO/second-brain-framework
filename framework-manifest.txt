@@ -1,0 +1,20 @@
+# Framework genérico del Second Brain — ficheros que /SBUpdateFromMaster sincroniza.
+# Una ruta o glob por línea (relativa a la raíz del cerebro). Las líneas con # se ignoran.
+# NO incluir aquí nada de instancia (config.md, .env, L1/L2, persona.md, corpus, log, TODO).
+claude.md
+configtemplate.md
+personatemplate.md
+README.md
+.claude/commands/*.md
+.claude/scripts/*.py
+L1 - Sources/_template-source.md
+L2 - Compiled/_template-note.md
+Test/README.md
+Test/start.bat
+Test/public/index.html
+Test/public/README.md
+Test/server/main.py
+Test/server/requirements.txt
+Test/server/README.md
+Test/server/.env.example
+Test/server/.gitignore

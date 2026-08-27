@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente SB — Segundo Cerebro de Miguel Ángel Sánchez</title>
+<style>
+  :root { --bg:#ffffff; --panel:#f5f7fa; --me:#dce8ff; --bot:#f0f2f5; --tx:#1a1d23; --mut:#667085; --acc:#2563eb; --line:#e3e6ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--tx);
+         font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+  header { padding:14px 18px; background:var(--panel); border-bottom:1px solid var(--line); flex:0 0 auto;
+           display:flex; align-items:center; gap:12px; }
+  header b { font-size:16px; } header span { color:var(--mut); font-size:13px; }
+  header .stats { display:block; margin-top:3px; color:var(--mut); font-size:12px; }
+  header .stats code { background:#eef1f5; padding:1px 5px; border-radius:5px; }
+  #reload { flex:0 0 auto; width:34px; height:34px; border:1px solid var(--line); border-radius:8px;
+            background:#fff; color:var(--acc); font-size:18px; line-height:1; cursor:pointer; padding:0; }
+  #reload:hover { background:var(--me); }
+  #reload:disabled { opacity:.5; cursor:default; }
+  #reload.spin { animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* 3 columnas: izquierda (proyecto) · chat (centrado) · derecha (esquema).
+     Los laterales se estiran (1fr) y llenan el ancho; el chat va centrado y tope 780px. */
+  main { flex:1; min-height:0; display:grid;
+         grid-template-columns: minmax(260px, 1fr) minmax(0, 780px) minmax(260px, 1fr); gap:0; }
+  .side { padding:22px 20px; overflow-y:auto; background:var(--panel); }
+  .left { border-right:1px solid var(--line); }
+  .right { border-left:1px solid var(--line); }
+
+  /* columna central: chat */
+  .center { display:flex; flex-direction:column; min-height:0; }
+  #chat { flex:1; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .msg { max-width:92%; padding:10px 14px; border-radius:14px; word-wrap:break-word; }
+  .user { align-self:flex-end; background:var(--me); border-bottom-right-radius:4px; white-space:pre-wrap; }
+  .bot  { align-self:flex-start; background:var(--bot); border-bottom-left-radius:4px; white-space:normal; }
+  .bot p { margin:0 0 6px; } .bot p:last-child { margin-bottom:0; }
+  form { display:flex; gap:10px; padding:14px 18px; background:var(--panel); border-top:1px solid var(--line); }
+  #q { flex:1; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--tx); font:inherit; }
+  button { padding:12px 20px; border:0; border-radius:10px; background:var(--acc); color:#fff; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+
+  /* paneles laterales */
+  .side h2 { font-size:15px; margin:0 0 4px; }
+  .side h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); margin:18px 0 6px; }
+  .side p { margin:0 0 12px; color:#3f4650; font-size:14px; }
+  .side ul { margin:0 0 6px; padding-left:18px; color:#3f4650; font-size:13px; }
+  .side li { margin-bottom:6px; }
+  .side code { background:#eef1f5; padding:1px 5px; border-radius:5px; font-size:12px; }
+  a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+  .cite { color:var(--mut); font-size:13px; }
+
+  .bot blockquote { margin:6px 0; padding:2px 0 2px 12px; border-left:3px solid var(--acc); color:#333; font-style:italic; }
+
+  @media (max-width: 1080px) {
+    main { grid-template-columns: 1fr; }
+    .center { order:1; }
+    .left  { order:2; border-right:0; border-top:1px solid var(--line); }
+    .right { order:3; border-left:0; border-top:1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <button id="reload" title="Recargar persona y corpus (sin reiniciar el servidor)" aria-label="Recargar">⟳</button>
+    <span id="hdr"><b>Asistente SB</b></span>
+  </header>
+
+  <main>
+    <!-- IZQUIERDA: proyecto de investigación + referencias -->
+    <aside class="side left">
+      <h2>Proyecto de investigación</h2>
+      <p class="cite"><a href="https://www.internationalcio.com">Miguel Ángel Sánchez</a> · www.internationalcio.com</p>
+      <p>Framework de <b>Segundo Cerebro</b> que <b>parte de las ideas de</b> <b>Andrej Karpathy</b>
+         (<i>LLM-Wiki</i>: el LLM como compilador de conocimiento) y <b>Tiago Forte</b>
+         (<i>Building a Second Brain</i>), <b>con aportaciones personales de Miguel Ángel Sánchez</b>:
+         arquitectura de 3 capas con <i>invariante de no-pérdida de información</i>, el <i>Corpus Core</i>
+         y el paradigma <i>UIPO</i>.</p>
+      <p>Este asistente responde <b>solo</b> desde el conocimiento compilado del Second Brain; si algo no está, lo dice — no inventa.</p>
+
+      <h3>Referencias</h3>
+      <ul>
+        <li>Andrej Karpathy — patrón «LLM-Wiki».
+            <a href="https://github.com/karpathy" target="_blank" rel="noopener">github.com/karpathy</a></li>
+        <li>Tiago Forte — «Building a Second Brain» (PARA / CODE).
+            <a href="https://www.buildingasecondbrain.com" target="_blank" rel="noopener">buildingasecondbrain.com</a></li>
+      </ul>
+    </aside>
+
+    <!-- CENTRO: chat ancho y centrado -->
+    <section class="center">
+      <div id="chat"></div>
+      <form id="f">
+        <input id="q" autocomplete="off" placeholder="Escribe tu pregunta a este Segundo Cerebro…" autofocus>
+        <button id="send" type="submit">Enviar</button>
+      </form>
+    </section>
+
+    <!-- DERECHA: el framework, en breve (esquema) -->
+    <aside class="side right">
+      <h2>El framework, en breve</h2>
+
+      <h3>3 capas (patrón LLM-Wiki)</h3>
+      <ul>
+        <li><b>L1 · Fuentes</b> — material bruto, verdad de referencia (inmutable).</li>
+        <li><b>L2 · Wiki</b> — notas atómicas (<i>Resumen · Idea · Fuente</i>) + índice. Vault Obsidian.</li>
+        <li><b>L3 · Schema</b> — <code>claude.md</code>: estructura + configuración.</li>
+      </ul>
+
+      <h3>Invariante</h3>
+      <p>El compilado <b>nunca pierde</b> semántica: <b>destila o referencia</b> (puntero resoluble).</p>
+
+      <h3>Corpus Core</h3>
+      <p>Render de L2 que se inyecta en el agente (≤ 80k tokens; referencia lo que no cabe, sin perder información).</p>
+
+      <h3>Comandos</h3>
+      <ul>
+        <li><code>/SBInit</code> · <code>/SBcompiler</code> · <code>/SBrender</code></li>
+        <li><code>/SBCreatePersona</code> · <code>/SBPublish</code></li>
+        <li><code>/SBfullWF</code> — pipeline completo</li>
+      </ul>
+
+      <h3>Pipeline</h3>
+      <p><code>compilar → render → persona → publish → agente</code></p>
+    </aside>
+  </main>
+
+<script>
+  const chat = document.getElementById('chat');
+  const form = document.getElementById('f');
+  const q = document.getElementById('q');
+  const send = document.getElementById('send');
+  const messages = [];
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  // formato en línea: negritas, cursivas, código, auto-enlaces
+  function mdInline(s) {
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/(^|[\s(])(www\.[^\s<]+)/g, '$1<a href="https://$2" target="_blank" rel="noopener">$2</a>');
+    return s;
+  }
+  // markdown-lite por líneas: agrupa las citas (> ) en un <blockquote> limpio
+  function mdLite(s) {
+    const lines = escapeHtml(s).split('\n');
+    const out = [];
+    let quote = [];
+    const flush = () => { if (quote.length) { out.push('<blockquote>' + quote.join('<br>') + '</blockquote>'); quote = []; } };
+    for (const ln of lines) {
+      const m = ln.match(/^&gt;\s?(.*)$/);
+      if (m) quote.push(mdInline(m[1]));
+      else { flush(); out.push(mdInline(ln)); }
+    }
+    flush();
+    return out.join('<br>').replace(/<br>(<blockquote>)/g, '$1').replace(/(<\/blockquote>)<br>/g, '$1');
+  }
+
+  function bubble(role, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+    if (role === 'user') div.textContent = text; else div.innerHTML = mdLite(text);
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  // Header y mensaje de bienvenida: vienen del backend (/health), derivados de la
+  // persona. Así nada está hardcodeado y se adapta a cada cerebro / estado sin inicializar.
+  const hdr = document.getElementById('hdr');
+  const reloadBtn = document.getElementById('reload');
+  const welcomeBubble = bubble('bot', '…');
+
+  function renderHeader(d) {
+    const alias = d.sb_alias || 'Asistente SB';
+    const name = d.sb_name || 'Second Brain';
+    const s = d.stats || {};
+    const bits = [];
+    if (s.sources) bits.push(s.sources + ' fuentes');
+    if (s.notes) bits.push(s.notes + ' notas');
+    if (s.tokens) bits.push('~' + s.tokens + ' tokens');
+    if (s.corpus) bits.push('<code>' + s.corpus + '</code>');
+    if (s.date) bits.push(s.date);
+    const stats = bits.length ? '<span class="stats">' + bits.join(' · ') + '</span>' : '';
+    hdr.innerHTML = '<b>' + alias + '</b> &nbsp;<span>· ' + name + '</span>' + stats;
+  }
+
+  // Carga inicial del header + saludo.
+  fetch('/health')
+    .then(r => r.json())
+    .then(d => { renderHeader(d); welcomeBubble.innerHTML = mdLite(d.welcome || '¡Hola! ¿En qué puedo ayudarte?'); })
+    .catch(() => { welcomeBubble.innerHTML = mdLite('¡Hola! ¿En qué puedo ayudarte?'); });
+
+  // Botón de recarga en caliente: pide a /reload que relea persona+corpus (tras un
+  // /SBPublish) sin reiniciar el servidor, y refresca header + saludo.
+  reloadBtn.addEventListener('click', async () => {
+    reloadBtn.disabled = true; reloadBtn.classList.add('spin');
+    try {
+      const d = await (await fetch('/reload', { method: 'POST' })).json();
+      renderHeader(d);
+      const estado = d.initialized ? '✅ Recargado' : '🟡 Sigue sin inicializar';
+      bubble('bot', estado + ': ' + (d.welcome || ''));
+    } catch (e) {
+      bubble('bot', '⚠️ No se pudo recargar (¿servidor caído?).');
+    } finally {
+      reloadBtn.disabled = false; reloadBtn.classList.remove('spin');
+    }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = q.value.trim();
+    if (!text) return;
+    q.value = '';
+    bubble('user', text);
+    messages.push({ role: 'user', content: text });
+    send.disabled = true;
+    const thinking = bubble('bot', '…');
+    try {
+      const r = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages })
+      });
+      const data = await r.json();
+      const reply = data.reply || '(sin respuesta)';
+      thinking.innerHTML = mdLite(reply);
+      chat.scrollTop = chat.scrollHeight;
+      messages.push({ role: 'assistant', content: reply });
+    } catch (err) {
+      thinking.textContent = '⚠️ Error de conexión con el servidor.';
+    } finally {
+      send.disabled = false;
+      q.focus();
+    }
+  });
+</script>
+</body>
+</html>
